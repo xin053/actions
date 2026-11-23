@@ -1,6 +1,7 @@
 quay.io/openstack.kolla/barbican-api:2026.2-ubuntu-noble
 quay.io/openstack.kolla/barbican-keystone-listener:2026.2-ubuntu-noble
 quay.io/openstack.kolla/barbican-worker:2026.2-ubuntu-noble
+quay.io/openstack.kolla/base:2026.2-ubuntu-noble
 quay.io/openstack.kolla/ceilometer-central:2026.2-ubuntu-noble
 quay.io/openstack.kolla/ceilometer-compute:2026.2-ubuntu-noble
 quay.io/openstack.kolla/ceilometer-ipmi:2026.2-ubuntu-noble
