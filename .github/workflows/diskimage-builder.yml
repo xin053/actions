@@ -88,12 +88,17 @@ on:
           - "yes-620-nvlink-5"
           - "yes-620-doca"
           - "yes-620-gpu_stress_test"
+      nvidia-driver-version:
+        description: "Optional specific nvidia driver version (e.g. 580 or 580.159.04), overrides version in nvidia-driver when enabled"
+        required: false
+        type: string
       cuda:
         description: "Build image with cuda"
         required: false
         type: choice
         options:
           - "no"
+          - "yes-13_5"
           - "yes-13_4"
           - "yes-13_3"
           - "yes-13_2"
@@ -174,7 +179,13 @@ jobs:
 
           IFS='-' read -ra parts1 <<< ${{ github.event.inputs.nvidia-driver }}
           echo "nvidia_driver=${parts1[0]}" >> $GITHUB_OUTPUT
-          echo "nvidia_driver_version=${parts1[1]}" >> $GITHUB_OUTPUT
+          nvidia_driver_version="${parts1[1]}"
+          nvidia_driver_version_input="${{ github.event.inputs.nvidia-driver-version }}"
+          nvidia_driver_version_input="${nvidia_driver_version_input// /}"
+          if [[ ${parts1[0]} == "yes" ]] && [[ -n "${nvidia_driver_version_input}" ]]; then
+            nvidia_driver_version="${nvidia_driver_version_input}"
+          fi
+          echo "nvidia_driver_version=${nvidia_driver_version}" >> $GITHUB_OUTPUT
           if [[ ${parts1[2]} == "nvlink" ]]; then
             echo "nvlink_install=yes" >> $GITHUB_OUTPUT
             echo "nvlink_version=${parts1[3]}" >> $GITHUB_OUTPUT
@@ -201,7 +212,7 @@ jobs:
           if [[ ${parts1[0]} == "no" ]]; then
             echo "image_description=${{ github.event.inputs.image-description }}_${{ github.event.inputs.boot-mode }}" >> $GITHUB_OUTPUT
           else
-            description="nvidia_${parts1[1]}"
+            description="nvidia_${nvidia_driver_version}"
             if [[ ${parts2[0]} == "yes" ]]; then
               description="${description}_cuda_${parts2[1]}"
             fi
